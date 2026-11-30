@@ -23,7 +23,7 @@ Then open http://localhost:3000.
 | `npm run dev` | Runs the app locally. Saved changes show up right away. |
 | `npm run build` | Builds the production version. Run it before pushing to catch errors. |
 | `npm run start` | Runs the built version, which is what the server uses |
-| `npm run db:setup` | Creates `data/app.db` with the sample data, only if it doesn't exist yet |
+| `npm run db:setup` | Creates `data/app.db` with the sample data if it doesn't exist yet. If it does, only adds the skills from `db/skills.sql` that are missing. Safe to run anytime. |
 | `npm run db:reset` | Deletes `data/app.db` and rebuilds it from scratch. All local data is lost. Stop the app first. |
 | `npm run check:skills` | Tests the skill matching in `lib/skills.js` |
 

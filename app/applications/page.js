@@ -1,5 +1,7 @@
+import Form from "next/form";
 import Link from "next/link";
 import { getApplications, STAGES } from "@/lib/data";
+import SearchInput from "@/app/components/SearchInput";
 
 const SORTS = [
   ["newest", "Newest first"],
@@ -65,10 +67,12 @@ export default async function Applications({ searchParams }) {
         </Link>
       </div>
 
-      <form className="filter-panel" method="get" action="/applications">
+      {/* next/form keeps typing in the search box from reloading the page, and
+          replace stops every keystroke from adding a Back button entry. */}
+      <Form className="filter-panel" action="/applications" replace>
         <div className="filter-field search-field">
           <label htmlFor="q">Search company or role</label>
-          <input
+          <SearchInput
             id="q"
             name="q"
             type="search"
@@ -102,7 +106,7 @@ export default async function Applications({ searchParams }) {
           <button type="submit">Apply filters</button>
           <Link className="subtle-link" href="/applications">Clear</Link>
         </div>
-      </form>
+      </Form>
 
       <div className="list-toolbar">
         <p className="result-count">
