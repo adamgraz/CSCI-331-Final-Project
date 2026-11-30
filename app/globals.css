@@ -398,8 +398,14 @@ pre {
 .auth-form { display: grid; max-width: 420px; gap: 0.95rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-md); }
 .auth-form label { display: grid; gap: 0.35rem; }
 .auth-form p { margin: 0; }
-main > h1 + ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.8rem; margin: 1.2rem 0; padding: 0; list-style: none; }
-main > h1 + ul li { margin: 0; padding: 1rem 1.15rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-sm); font-weight: 650; }
+/* Dashboard: one clickable block per stage, and the list of skills to learn */
+.stage-blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
+.stage-blocks li { margin: 0; }
+.stage-blocks a { display: grid; justify-items: start; gap: 0.5rem; padding: 1rem 1.15rem; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--surface-soft); text-decoration: none; }
+.stage-blocks a:hover { border-color: var(--brand); background: var(--brand-tint); }
+.stage-blocks strong { font-size: 1.6rem; line-height: 1; }
+.skills-to-learn { display: grid; gap: 0.7rem; margin: 0.5rem 0 0; padding-left: 1.1rem; }
+.skills-to-learn a { font-weight: 700; }
 main > form:not(.auth-form) { margin-block: 1rem; }
 main > form:not(.auth-form) label { margin-right: 0.25rem; }
 main > form:not(.auth-form) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), main > form:not(.auth-form) select { width: auto; min-width: 170px; }
