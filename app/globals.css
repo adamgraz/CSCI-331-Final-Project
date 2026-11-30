@@ -270,6 +270,8 @@ pre {
   background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
+/* The Skills page has one more dropdown than Applications */
+.filter-panel-wide { grid-template-columns: minmax(200px, 1.5fr) repeat(3, minmax(130px, 1fr)) auto; }
 .filter-field { min-width: 0; }
 .filter-field label { display: block; }
 .filter-actions { display: flex; align-items: center; gap: 0.85rem; padding-bottom: 1px; }
