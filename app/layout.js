@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import "./globals.css";
+import Navigation from "./components/Navigation";
 import UserMenu from "./components/UserMenu";
 
 export const metadata = {
@@ -15,17 +15,15 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <nav>
-          <Link href="/">Dashboard</Link>
-          <Link href="/applications">Applications</Link>
-          <Link href="/projects">Projects</Link>
-          <Link href="/skills">Skills</Link>
-          <span className="user-menu">
-            <Suspense fallback={null}>
-              <UserMenu />
-            </Suspense>
-          </span>
-        </nav>
+        <Navigation
+          userMenu={
+            <span className="user-menu">
+              <Suspense fallback={null}>
+                <UserMenu />
+              </Suspense>
+            </span>
+          }
+        />
         <main>
           <Suspense fallback={<p>Loading...</p>}>{children}</Suspense>
         </main>

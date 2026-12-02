@@ -80,7 +80,7 @@ nav > a {
   white-space: nowrap;
   transition: color 160ms ease;
 }
-nav > a:first-child { color: var(--ink); font-weight: 800; }
+nav > a[aria-current="page"] { color: var(--ink); font-weight: 800; }
 nav > a:hover { color: var(--brand); text-decoration: none; }
 nav .user-menu {
   display: flex;
