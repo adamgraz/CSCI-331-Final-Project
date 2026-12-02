@@ -81,7 +81,10 @@ export default async function Applications({ searchParams }) {
         </div>
         <div className="filter-field">
           <label htmlFor="stage">Application stage</label>
-          <select id="stage" name="stage" defaultValue={stage}>
+          {/* defaultValue only applies when a select is first created, and Next.js
+              can reuse this page on a later visit. The key makes React create the
+              select again whenever the URL's value changes, so it always matches. */}
+          <select key={stage} id="stage" name="stage" defaultValue={stage}>
             <option value="">All stages</option>
             {STAGES.map((value) => (
               <option key={value} value={value}>
@@ -92,7 +95,7 @@ export default async function Applications({ searchParams }) {
         </div>
         <div className="filter-field">
           <label htmlFor="sort">Sort by</label>
-          <select id="sort" name="sort" defaultValue={sort}>
+          <select key={sort} id="sort" name="sort" defaultValue={sort}>
             {SORTS.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}

@@ -127,12 +127,14 @@ export default async function Skills({ searchParams }) {
   );
 }
 
-// One dropdown in the filter form. The empty option means no filter.
+// One dropdown in the filter form. The empty option means no filter. The key makes
+// React create the select again when the URL's value changes, because defaultValue
+// only applies once and Next.js can reuse this page on a later visit.
 function FilterSelect({ id, label, value, options }) {
   return (
     <div className="filter-field">
       <label htmlFor={id}>{label}</label>
-      <select id={id} name={id} defaultValue={value}>
+      <select key={value} id={id} name={id} defaultValue={value}>
         <option value="">All</option>
         {options.map(([option, text]) => (
           <option key={option} value={option}>
