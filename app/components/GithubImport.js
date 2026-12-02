@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { githubImport } from "@/app/projects/github-actions";
 
 // GitHub import form (Section A), shown on the Projects page.
@@ -8,9 +8,13 @@ import { githubImport } from "@/app/projects/github-actions";
 // Both forms call the same Server Action, and state holds whatever it returned last.
 export default function GithubImport() {
   const [state, action, pending] = useActionState(githubImport, {});
+  // Exit hides the repo list it was clicked on. Each search or import returns a new
+  // state object, so the next result shows again without any extra code.
+  const [closed, setClosed] = useState(null);
+  const showRepos = state.repos && closed !== state;
 
   return (
-    <section>
+    <section className="detail-card">
       <h2>Import from GitHub</h2>
 
       <form action={action}>
@@ -26,8 +30,8 @@ export default function GithubImport() {
       {state.error && <p role="alert">{state.error}</p>}
       {state.message && <p>{state.message}</p>}
 
-      {state.repos && state.repos.length === 0 && <p>This user has no public repos.</p>}
-      {state.repos && state.repos.length > 0 && (
+      {showRepos && state.repos.length === 0 && <p>This user has no public repos.</p>}
+      {showRepos && state.repos.length > 0 && (
         <form action={action}>
           <input type="hidden" name="step" value="import" />
           <input type="hidden" name="username" value={state.username} />
@@ -45,6 +49,9 @@ export default function GithubImport() {
           </ul>
           <button type="submit" disabled={pending}>
             Import checked repos
+          </button>{" "}
+          <button type="button" className="button-secondary" onClick={() => setClosed(state)}>
+            Exit
           </button>
         </form>
       )}

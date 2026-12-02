@@ -13,7 +13,6 @@ export default async function Dashboard() {
     <div className="page-stack">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">Overview</p>
           <h1>Dashboard</h1>
         </div>
       </div>

@@ -347,6 +347,11 @@ pre {
 .form-field-wide { grid-column: 1 / -1; }
 .form-field label { display: block; }
 .form-field textarea { display: block; }
+/* Skill checkboxes on the Add project form, several per row */
+.skill-checkboxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.35rem 1rem; margin: 0; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.skill-checkboxes legend { padding: 0 0.35rem; font-weight: 700; }
+.form-field.skill-checkboxes label { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; }
+.skill-checkboxes .field-help { grid-column: 1 / -1; }
 .field-help { display: block; margin-top: 0.45rem; font-size: 0.82rem; line-height: 1.5; }
 .required-mark { color: var(--danger); }
 .form-actions { display: flex; justify-content: flex-end; padding-top: 0.2rem; border-top: 1px solid #edf0f5; }

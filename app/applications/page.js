@@ -55,11 +55,7 @@ export default async function Applications({ searchParams }) {
     <div className="page-stack applications-page">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">Career workspace</p>
           <h1>Applications</h1>
-          <p className="page-description">
-            Keep track of opportunities, next steps, and where each application stands.
-          </p>
         </div>
         <Link className="button-link" href="/applications/new">
           <span aria-hidden="true">＋</span> Add application
