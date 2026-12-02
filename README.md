@@ -1,10 +1,34 @@
 # Application and Project Tracker
 
-CSCI 331 final project. A Next.js app for tracking job applications, portfolio projects, and the skills that connect them. The full spec is in the team's Google Doc (ask Adam for access).
+A CSCI 331 final project. Track the jobs you apply to, the projects you've built, and the skills that connect them. The app reads each job posting, finds the skills it asks for, and shows which ones you have and which you still need.
 
-## Setup
+**Live site:** http://csci331vm.cs.montana.edu:3089 (needs the MSU VPN)
 
-Requires Node.js 24 or newer, which includes the SQLite module the app uses. Nothing else needs installing.
+**Demo login:** username `demo`, password `demo-password`. You can also sign up for your own account.
+
+## Features
+
+- **Accounts.** Sign up and log in. Each user only sees their own jobs, projects and skills.
+- **Dashboard.** How many jobs are at each stage, and the skills your active jobs need that you don't have yet.
+- **Applications.** Add, edit and delete jobs. Move them through Saved, Applied, Interview, Offer and Rejected, with the date of each change. Search, filter and sort the list.
+- **Skills gap.** Each job's page shows which of its skills you have, the projects that prove them, and which are missing.
+- **Projects.** Import your public GitHub repos, where each repo's languages become skills. Or add a project by hand. Edit, delete, search and filter them.
+- **Skills.** Every skill with whether you have it and how many jobs and projects use it. Write a plan for each one, and search and filter the list.
+
+## Tech stack
+
+| Part | What we used |
+|---|---|
+| Framework | Next.js 16 with React 19, written in JavaScript |
+| Server | Node.js 24, running Server Components and Server Actions |
+| Database | SQLite, through the `node:sqlite` module built into Node |
+| Outside API | GitHub REST API, for the project import |
+| Login | Passwords hashed with scrypt, sessions stored in the database |
+| Styling | Plain CSS in `app/globals.css` |
+
+## Run it locally
+
+You need Node.js 24 or newer. Nothing else needs installing.
 
 ```bash
 git clone https://github.com/adamgraz/CSCI-331-Final-Project.git
@@ -14,75 +38,79 @@ npm run db:setup
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Open http://localhost:3000 and log in as `demo` / `demo-password`.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Runs the app locally. Saved changes show up right away. |
-| `npm run build` | Builds the production version. Run it before pushing to catch errors. |
-| `npm run start` | Runs the built version, which is what the server uses |
-| `npm run db:setup` | Creates `data/app.db` with the sample data if it doesn't exist yet. If it does, only adds the skills from `db/skills.sql` that are missing. Safe to run anytime. |
-| `npm run db:reset` | Deletes `data/app.db` and rebuilds it from scratch. All local data is lost. Stop the app first. |
-| `npm run check:skills` | Tests the skill matching in `lib/skills.js` |
+| `npm run dev` | Runs the app locally. Changes show up as you save. |
+| `npm run build` | Builds the production version. Run it before you push, since it catches errors `dev` misses. |
+| `npm run start` | Runs the built version. This is what the server uses. |
+| `npm run db:setup` | Creates the database with sample data and the demo login. If the database already exists, it only adds missing skills. Safe to run anytime. |
+| `npm run db:reset` | Deletes the database and builds it again. All data is lost. Never run this on the server. |
+| `npm run check:skills` | Tests the skill matching |
 
-## Who owns what
+## How the code is organized
 
-| File or folder | Page | Section |
-|---|---|---|
-| `app/layout.js`, `app/globals.css` | Navigation and styling on every page | C |
-| `app/page.js` | Dashboard (`/`) | C |
-| `app/applications/page.js` | Applications list (`/applications`) | B |
-| `app/applications/[id]/page.js` | Job detail (`/applications/1`). The skills gap section is A's. | B |
-| `app/projects/page.js` | Projects (`/projects`). The GitHub import is A's. | C |
-| `app/skills/page.js` | Skills (`/skills`) | A |
-| `app/skills/[id]/page.js` | One skill (`/skills/1`), with its plan, projects and jobs | A |
-| `lib/data.js` | Every data function, shared by all pages | Everyone |
-| `lib/db.js`, `db/`, `scripts/` | Database connection, tables, sample data | A |
-
-Put new components in `app/components/`. Every page folder also needs a `loading.js` containing `export { default } from "@/app/loading";`, or Next.js warns that navigating to it isn't instant.
-
-## Data
-
-All database access goes through `lib/data.js`. Pages never import `lib/db.js` or write SQL themselves, so the database can be changed later without touching any page.
-
-When you need data that no function provides yet, add a function to `lib/data.js`. Make it `async` and return plain objects. Functions that read data for a page start with `await connection()` like the others. Functions that save data are called from Server Actions and skip it. If you change a function someone else's page uses, tell them first.
-
-The tables are defined in `db/schema.sql`.
-
-| Table | Holds |
+| Folder | What's in it |
 |---|---|
-| `applications` | `company`, `role`, `posting_url`, `posting_text`, `stage`, `notes`, `created_at` |
-| `stage_changes` | One row per stage change: `application_id`, `stage`, `changed_at` |
-| `projects` | `name`, `description`, `repo_url`, `source` (`manual` or `github`), `updated_at` |
-| `skills` | `name`, `aliases` (other names, like `js, ecmascript`), `have` (true or false in JavaScript), `have_set_by_user` (1 once the user sets `have` by hand, so imports don't change it), `plan` |
-| `application_skills` | Which skills each job asks for |
+| `app/` | One folder per page. `app/skills/page.js` is the `/skills` page. Each `actions.js` holds that section's Server Actions, the functions forms call on the server. |
+| `app/components/` | Pieces shared between pages |
+| `lib/` | Server-only code. `data.js` has every database query, `auth.js` handles logins, `github.js` calls GitHub, and `skills.js` finds skills in text. |
+| `db/` | `schema.sql` defines the tables, `seed.sql` is the sample data, and `skills.sql` is the shared list of extra skills |
+| `scripts/` | Database setup and the skill matching test |
+
+A few rules keep it simple:
+
+- **Only `lib/data.js` talks to the database.** Pages and actions call its functions and never write SQL.
+- **Every query is limited to the logged-in user.** Each function calls `requireUserId()` and filters by `user_id`. If you're not logged in, you're sent to `/login`.
+- **Files with `"use client"` run in the browser.** Everything else runs on the server.
+
+## Database
+
+The database is one file, `data/app.db`. It isn't in git.
+
+| Table | What it holds |
+|---|---|
+| `users`, `sessions` | Accounts and who's logged in |
+| `applications` | Jobs: company, role, posting link and text, stage, notes |
+| `stage_changes` | The date of each stage change |
+| `projects` | Projects, either imported from GitHub or added by hand |
+| `skills` | The skill list everyone shares, with other names like `js` for JavaScript |
+| `user_skills` | Each user's own answer to "do I have this skill?", and their plan |
+| `application_skills` | Which skills each job needs |
 | `project_skills` | Which skills each project shows |
 
-When a job is saved or its posting text changes, call `matchApplicationSkills(id, postingText)` from `lib/data.js`. It finds the skills in the posting and links them to the job.
+To add a skill for everyone, add a row to `db/skills.sql` and run `npm run db:setup`. To change a table, edit `db/schema.sql`, tell the team, and have everyone run `npm run db:reset` on their own computer.
 
-Stages are `Saved`, `Applied`, `Interview`, `Offer` and `Rejected`, also exported as `STAGES` from `lib/data.js`. Dates are stored as text, like `2026-11-18 14:30:00`.
+## Who built what
 
-To change a table, edit `db/schema.sql` (and `db/seed.sql` if the sample data needs it), tell the team, and have everyone run `npm run db:reset`.
+| Area | Who |
+|---|---|
+| Starter project, database setup, skills pages, skills gap, skill matching, GitHub import, dashboard, projects pages | Adam |
+| Applications pages: add, edit, delete, stages, search and filters | Carter |
+| Accounts: sign up, log in, sessions, per-user data | Owen |
 
 ## Working together
 
-- Work on your own branch, for example `git checkout -b applications-search`. Push it and open a pull request into `main` when a piece works.
+- Work on your own branch and open a pull request into `main` when a piece works.
 - Pull `main` often so your branch doesn't fall behind.
 - Commit small pieces from your own GitHub account. Each person's commit history is graded.
-- `data/` is in `.gitignore`. Never commit the database file.
+- Run `npm run build` before you push.
+- Need new data? Add an `async` function to `lib/data.js` instead of writing SQL in a page.
+- Every new page folder needs a `loading.js` with `export { default } from "@/app/loading";`.
 
 ## Deploying to the course server
 
-The port is decided once the NextJS homework is graded. On the server, inside tmux:
+The app runs on port 3089, inside a tmux session named `final`. To update it, run `tmux attach -t final`, press Ctrl+C to stop the app, then run:
 
 ```bash
 git pull
 npm install
 npm run db:setup
 npm run build
-PORT=30XX npm run start
+PORT=3089 npm run start
 ```
 
-Use `db:setup`, never `db:reset`, on the server, since reset deletes the live data.
+Press Ctrl+B, then D, to leave it running. If the server restarts, start a new session with `tmux new -s final` and run the last command again.
